@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CloudWise Architecture Diagram</title>
+  <style>
+    @page {
+      size: 1440px 920px;
+      margin: 0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      width: 1440px;
+      height: 920px;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+    }
+    .title-group h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .title-group p {
+      font-size: 14px;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .meta-badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+    }
+    .badge-primary {
+      background: #eef2ff;
+      color: #4338ca;
+      border-color: #c7d2fe;
+    }
+    .badge-green {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .canvas {
+      display: grid;
+      grid-template-columns: 240px 44px 310px 44px 350px 44px 300px;
+      align-items: center;
+      margin: 18px 0;
+    }
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      gap: 4px;
+    }
+    .arrow-line {
+      width: 36px;
+      height: 3px;
+      background: #6366f1;
+      position: relative;
+      border-radius: 2px;
+    }
+    .arrow-line::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -4px;
+      border-top: 5.5px solid transparent;
+      border-bottom: 5.5px solid transparent;
+      border-left: 8px solid #6366f1;
+    }
+    .layer-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+      height: 490px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .layer-client { border-color: #94a3b8; background: #f8fafc; }
+    .layer-ui { border-color: #818cf8; }
+    .layer-api { border-color: #6366f1; background: #fafbff; }
+    .layer-db { border-color: #10b981; background: #f7fefb; }
+
+    .layer-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .tag-client { background: #e2e8f0; color: #334155; }
+    .tag-ui { background: #e0e7ff; color: #3730a3; }
+    .tag-api { background: #4f46e5; color: #ffffff; }
+    .tag-db { background: #d1fae5; color: #065f46; }
+
+    .layer-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .layer-sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .box-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .sub-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .sub-box strong {
+      display: block;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+    .sub-box span {
+      display: block;
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .layer-footer {
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 10px;
+      font-size: 11px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 16px;
+    }
+    .strip-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .strip-card h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+    .strip-card p {
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    code {
+      font-family: Consolas, monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-group">
+      <h1>CloudWise — Cloud Architecture &amp; Data Flow Diagram</h1>
+      <p>Problem 2 · Fundamental Cloud Computing (25VA302) · ABES Engineering College · Dev Gupta (2500320100428, CSE 15)</p>
+    </div>
+    <div class="meta-badges">
+      <span class="badge badge-primary">Stateless Serverless Architecture</span>
+      <span class="badge badge-green">100% Free-Tier · Zero Card</span>
+    </div>
+  </div>
+
+  <div class="canvas">
+    <!-- Client Layer -->
+    <div class="layer-card layer-client">
+      <div>
+        <span class="layer-tag tag-client">Client Layer</span>
+        <div class="layer-title">End Users &amp; Evaluators</div>
+        <div class="layer-sub">HTTPS Browser &amp; REST Clients</div>
+        <div class="box-list">
+          <div class="sub-box">
+            <strong>ABES Startup Founders</strong>
+            <span>Interactive workload form, 24h traffic curve &amp; templates</span>
+          </div>
+          <div class="sub-box">
+            <strong>Shareable Links &amp; PDF</strong>
+            <span>Opens <code>/scenario/{id}</code>, <code>/compare</code>, exports PDF reports</span>
+          </div>
+          <div class="sub-box">
+            <strong>Automated Evaluators</strong>
+            <span>Calls <code>GET /health</code> &amp; <code>POST /api/estimate</code> JSON API</span>
+          </div>
+        </div>
+      </div>
+      <div class="layer-footer">
+        Protocol: TLS 1.3 HTTPS / JSON
+      </div>
+    </div>
+
+    <div class="arrow">
+      <span>HTTPS</span>
+      <div class="arrow-line"></div>
+      <span>CDN</span>
+    </div>
+
+    <!-- Frontend UI Layer -->
+    <div class="layer-card layer-ui">
+      <div>
+        <span class="layer-tag tag-ui">Frontend · PaaS (Vercel)</span>
+        <div class="layer-title">Next.js 15 App Router UI</div>
+        <div class="layer-sub">Vercel Hobby Edge Network</div>
+        <div class="box-list">
+          <div class="sub-box">
+            <strong><code>/</code> Advisor &amp; Simulator</strong>
+            <span>Workload form, AI quick-fill, 3 SVG charts, live cost breakdown</span>
+          </div>
+          <div class="sub-box">
+            <strong><code>/scenario/[id]</code> &amp; <code>/compare</code></strong>
+            <span>Shareable saved report pages &amp; side-by-side comparison</span>
+          </div>
+          <div class="sub-box">
+            <strong><code>/how-we-decide</code></strong>
+            <span>Live Page 1 parameters, ABES rate card &amp; rules D1–D4, S1–S3</span>
+          </div>
+          <div class="sub-box">
+            <strong><code>/scenarios</code> Library</strong>
+            <span>Saved workload directory &amp; multi-select comparison launcher</span>
+          </div>
+        </div>
+      </div>
+      <div class="layer-footer">
+        Service Model: PaaS (Managed Edge + SSR)
+      </div>
+    </div>
+
+    <div class="arrow">
+      <span>REST</span>
+      <div class="arrow-line"></div>
+      <span>JSON</span>
+    </div>
+
+    <!-- Backend API Layer -->
+    <div class="layer-card layer-api">
+      <div>
+        <span class="layer-tag tag-api">Backend · PaaS/FaaS (Vercel)</span>
+        <div class="layer-title">Serverless Route Handlers</div>
+        <div class="layer-sub">Auto-scaling Stateless Compute</div>
+        <div class="box-list">
+          <div class="sub-box">
+            <strong><code>GET /health</code> &amp; <code>/api/health</code></strong>
+            <span>Returns <code>roll_no</code>, <code>problem: 2</code>, &amp; live Git <code>commit</code></span>
+          </div>
+          <div class="sub-box">
+            <strong><code>POST /api/estimate</code></strong>
+            <span>Zod validation + <code>cloudwise.config.ts</code> pricing, elasticity &amp; rules</span>
+          </div>
+          <div class="sub-box">
+            <strong><code>/api/scenarios</code> &amp; <code>/[id]</code></strong>
+            <span>Stateless CRUD backed by PostgreSQL; zero local disk state</span>
+          </div>
+          <div class="sub-box">
+            <strong><code>POST /api/parse-workload</code></strong>
+            <span>Optional Hugging Face free API (<code>HF_TOKEN</code>) + heuristic fallback</span>
+          </div>
+        </div>
+      </div>
+      <div class="layer-footer">
+        Service Model: PaaS / Serverless Functions (Scale-to-Zero)
+      </div>
+    </div>
+
+    <div class="arrow">
+      <span>TLS</span>
+      <div class="arrow-line"></div>
+      <span>SQL</span>
+    </div>
+
+    <!-- Cloud Database Layer -->
+    <div class="layer-card layer-db">
+      <div>
+        <span class="layer-tag tag-db">Database · DBaaS (Neon/Supabase)</span>
+        <div class="layer-title">Cloud PostgreSQL</div>
+        <div class="layer-sub">Neon Free / Supabase Free Tier</div>
+        <div class="box-list">
+          <div class="sub-box">
+            <strong><code>scenarios</code> Table</strong>
+            <span>Stores workload inputs, 24h JSONB traffic curve, model tags &amp; cost</span>
+          </div>
+          <div class="sub-box">
+            <strong>Serverless Connection Pool</strong>
+            <span><code>pg</code> pool (<code>max: 3</code>) over SSL via <code>DATABASE_URL</code> env var</span>
+          </div>
+          <div class="sub-box">
+            <strong>Dynamic Re-Evaluation</strong>
+            <span><code>/scenario/{id}</code> recomputes from current <code>cloudwise.config.ts</code></span>
+          </div>
+        </div>
+      </div>
+      <div class="layer-footer">
+        Service Model: Managed DBaaS (PaaS Storage)
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-strip">
+    <div class="strip-card">
+      <h3>CI/CD &amp; Source Layer — GitHub (SaaS)</h3>
+      <p>Public repository <code>Devgupta20/cloudwise-2500320100428</code> hosts source code &amp; tests. Pushing to <code>main</code> triggers immutable Vercel builds and injects <code>VERCEL_GIT_COMMIT_SHA</code> into <code>GET /health</code>. Zero secrets stored in Git.</p>
+    </div>
+    <div class="strip-card">
+      <h3>Central Config &amp; Rate Card Engine</h3>
+      <p>All Page 1 constants (<code>70%</code> target utilisation, <code>min 1</code> instance, <code>1h</code> scale-up delay) and ABES Cloud rates live in <code>src/config/cloudwise.config.ts</code> for single-place updates during viva.</p>
+    </div>
+    <div class="strip-card">
+      <h3>800-User Concurrency &amp; Elasticity Design</h3>
+      <p>Static UI assets serve directly from Vercel Edge CDN. API routes scale out horizontally across stateless serverless workers while pooled SSL connections prevent PostgreSQL socket exhaustion.</p>
+    </div>
+  </div>
+</body>
+</html>
