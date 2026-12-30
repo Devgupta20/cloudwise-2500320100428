@@ -40,11 +40,11 @@ CloudWise is built as a **stateless, cloud-native web application** with zero se
 
 | Layer | Technology & Hosting | Service Model | Why This Choice |
 |---|---|---|---|
-| **Frontend (UI)** | Next.js 15 App Router, React, Tailwind CSS, custom SVG charts on **Vercel Hobby Edge Network** | **PaaS** (Managed Web & Edge Hosting) | Delivers global static edge caching, SSR for `/scenario/{id}`, and zero server administration. |
-| **Backend (API)** | Next.js Route Handlers (`/health`, `/api/estimate`, `/api/scenarios`, `/api/parse-workload`) on **Vercel Serverless Functions** | **PaaS / FaaS** (Serverless Compute) | Auto-scales per HTTP request, scales to zero when idle, and preserves stateless execution. |
-| **Database** | PostgreSQL (`scenarios` table) on **Neon Free / Supabase Free** | **DBaaS / PaaS** (Managed Relational Database) | Persistent cloud storage for saved scenarios and side-by-side comparisons over pooled TLS SQL. |
-| **Object Storage** | Not required (workload scenarios & 24-hour curves are compact JSONB records; PDF reports render vector-crisp client-side) | – | Avoids unnecessary object-store complexity and stays well within free Postgres limits. |
-| **Source Code & CI/CD** | Public repository on **GitHub** (`Devgupta20`) | **SaaS** (Hosted Git & CI Integration) | Tracks steady commit history, triggers immutable Vercel deployments, and injects `VERCEL_GIT_COMMIT_SHA` for `/health`. |
+| **Frontend (UI)** | Next.js 15 App Router, React, Tailwind CSS, custom SVG charts on **Render Free Web Service** | **PaaS** (Managed Web & SSR Hosting) | Serves the full SSR + static React UI over HTTPS with Git-driven builds and zero VM patching. |
+| **Backend (API)** | Next.js Route Handlers (`/health`, `/api/estimate`, `/api/scenarios`, `/api/parse-workload`) on **Render Free Web Service** (Node runtime) | **PaaS** (Managed Stateless Web Service) | Hosts REST endpoints in the same unified Next.js origin (zero CORS issues), sleeps when idle, and holds zero local disk/memory state. |
+| **Database** | PostgreSQL (`scenarios` table) on **Neon Free** (`-pooler` connection) | **DBaaS / PaaS** (Serverless Managed PostgreSQL) | Persistent cloud storage for saved scenarios and side-by-side comparisons over pooled TLS SQL (Render's free Postgres is explicitly avoided per hackathon rules). |
+| **Object Storage** | Not required (workload scenarios & 24-hour curves are compact JSONB records; PDF reports render vector-crisp client-side) | – | Avoids unnecessary object-store complexity and stays well within Neon's 1 GB free limit. |
+| **Source Code & CI/CD** | Public repository on **GitHub** (`Devgupta20`) | **SaaS** (Hosted Git & CI Integration) | Tracks steady commit history, triggers automatic Render deployments on `main`, and injects `RENDER_GIT_COMMIT` for `/health`. |
 | **Optional AI Parser** | Free Hugging Face Inference API (`HF_TOKEN`, `Qwen/Qwen2.5-7B-Instruct`) with built-in heuristic NLP fallback | **SaaS / Inference API** | Converts plain-English startup descriptions into structured 24-hour workloads without any paid card. |
 
 ---
@@ -56,8 +56,8 @@ Every platform used in CloudWise operates strictly on a free tier:
 | Service | Plan Used | Free Limits & Zero-Cost Notes |
 |---|---|---|
 | **GitHub** | Free Public Repository | Unlimited public repositories and Git commits. |
-| **Vercel** | Hobby Plan (Free) | Personal non-commercial tier (~100 GB bandwidth, 100 GB-hrs serverless functions/month); pauses rather than billing on limit. |
-| **Neon / Supabase** | Free Tier | Neon Free (1 GB storage, 100 compute-hrs, scales to zero after 5 min idle) / Supabase Free (500 MB Postgres, 5 GB egress). |
+| **Render** | Free Web Service | 750 free instance hours/month; sleeps after 15 min idle (~1 min cold wake); never billed. Render's free Postgres is **not** used. |
+| **Neon** | Free Tier | 1 GB storage per project, 100 compute-hours, scales to zero after 5 min idle, no expiry, no credit card. |
 | **Hugging Face (Optional)** | Free Inference Tier | Card-free optional `HF_TOKEN`; built-in local deterministic parser runs with zero external API calls when unset. |
 
 > **Zero-Cost Confirmation:** No credit card or debit card was entered on any platform, and no paid or pay-as-you-go plan was started.
@@ -69,15 +69,14 @@ Every platform used in CloudWise operates strictly on a free tier:
 If all **800 students** access CloudWise simultaneously during evaluation:
 
 1. **What happens at once:**
-   - Static pages (`/`, `/how-we-decide`, SVG icons, JS/CSS bundles) are served directly from **Vercel's Edge CDN** with minimal origin load.
-   - `POST /api/estimate` requests are **CPU-only stateless math** (< 2 ms each) and scale horizontally across independent Vercel serverless function instances.
-   - `POST /api/scenarios` and `/scenario/{id}` hit the PostgreSQL database (`Neon` / `Supabase`).
+   - If the Render Free instance slept after 15 minutes idle, the first incoming requests queue ~30–60 seconds while the container wakes; once warm, static JS/CSS chunks are served with HTTP cache headers and `POST /api/estimate` executes pure stateless CPU math (< 2 ms per request).
+   - Scenario saves/reads (`/api/scenarios`, `/scenario/{id}`, `/compare`) query Neon PostgreSQL over TLS.
 2. **What fails first:**
-   - **Database connection slots and cold-start wake latency fail first.** If 800 concurrent requests invoke dozens of serverless instances that each open unconstrained direct TCP connections to PostgreSQL, Postgres `max_connections` (typically 20–100 on free tiers) will exhaust and throw `too many clients` errors—plus if Neon scaled to zero during idle periods, the first burst experiences ~500 ms–1.5 s cold-wake latency.
+   - **Cold-start queue & single-instance CPU/RAM saturation on Render Free (512 MB RAM, 0.1–0.5 shared vCPU)** fail first under 800 simultaneous SSR/API connections, followed by **PostgreSQL `max_connections` exhaustion** if concurrent workers open unconstrained direct sockets or Neon wakes from zero-scale.
 3. **How elasticity handles it:**
-   - **Compute elasticity:** Vercel automatically spawns parallel serverless instances for `/api/estimate` and `/health` without manual VM provisioning.
-   - **Database connection protection:** CloudWise keeps `max: 3` connections per serverless pool instance in `src/lib/db.ts` and uses a pooled connection string (Neon `-pooler` / Supabase PgBouncer transaction pooler) so 800 concurrent students multiplex cleanly over a small pool of active Postgres backends.
-   - **Caching & statelessness:** Calculation endpoints (`POST /api/estimate`) require zero DB round-trips, isolating the simulator from DB contention.
+   - **Horizontal Compute Elasticity:** Moving the stateless app to auto-scaling serverless functions (e.g., Vercel serverless functions) or multi-instance PaaS auto-scaling lets traffic fan out across parallel instances automatically because nothing lives in local server memory or disk.
+   - **Database Connection Pooling:** CloudWise connects to Neon's **`-pooler`** endpoint with `max: 3` sockets per Node process in `src/lib/db.ts`, multiplexing hundreds of concurrent users cleanly without exhausting PostgreSQL connections.
+   - **Workload Isolation:** `POST /api/estimate` requires zero DB round-trips, isolating the main calculator and charts from database contention.
 
 ---
 
@@ -168,10 +167,11 @@ If all **800 students** access CloudWise simultaneously during evaluation:
 
 ## 7. Important Links
 
-- **Live Demo:** *Pending Vercel deployment (add after connecting GitHub repo & Neon/Supabase `DATABASE_URL`)*
-- **Health Endpoint:** *Pending Vercel deployment (`/health`)*
-- **GitHub Repository:** `https://github.com/Devgupta20/cloudwise-2500320100428`
-- **Demo Video (2–3 min):** *Pending recording & upload (unlisted YouTube or Google Drive)*
+- **Live Demo:** https://cloudwise-2500320100428.onrender.com
+- **Health Endpoint:** https://cloudwise-2500320100428.onrender.com/health
+- **Sample Shareable Scenario:** https://cloudwise-2500320100428.onrender.com/scenario/cw-f4790392
+- **GitHub Repository:** https://github.com/Devgupta20/cloudwise-2500320100428
+- **Demo Video (2–3 min):** *Pending screen recording & upload (unlisted YouTube or Google Drive)*
 
 ---
 

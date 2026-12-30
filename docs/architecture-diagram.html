@@ -208,7 +208,7 @@
       <p>Problem 2 · Fundamental Cloud Computing (25VA302) · ABES Engineering College · Dev Gupta (2500320100428, CSE 15)</p>
     </div>
     <div class="meta-badges">
-      <span class="badge badge-primary">Stateless Serverless Architecture</span>
+      <span class="badge badge-primary">Stateless Next.js + Render PaaS</span>
       <span class="badge badge-green">100% Free-Tier · Zero Card</span>
     </div>
   </div>
@@ -249,9 +249,9 @@
     <!-- Frontend UI Layer -->
     <div class="layer-card layer-ui">
       <div>
-        <span class="layer-tag tag-ui">Frontend · PaaS (Vercel)</span>
+        <span class="layer-tag tag-ui">Frontend · PaaS (Render)</span>
         <div class="layer-title">Next.js 15 App Router UI</div>
-        <div class="layer-sub">Vercel Hobby Edge Network</div>
+        <div class="layer-sub">Render Free Web Service + Edge TLS</div>
         <div class="box-list">
           <div class="sub-box">
             <strong><code>/</code> Advisor &amp; Simulator</strong>
@@ -272,7 +272,7 @@
         </div>
       </div>
       <div class="layer-footer">
-        Service Model: PaaS (Managed Edge + SSR)
+        Service Model: PaaS (Managed SSR &amp; Static UI)
       </div>
     </div>
 
@@ -285,13 +285,13 @@
     <!-- Backend API Layer -->
     <div class="layer-card layer-api">
       <div>
-        <span class="layer-tag tag-api">Backend · PaaS/FaaS (Vercel)</span>
-        <div class="layer-title">Serverless Route Handlers</div>
-        <div class="layer-sub">Auto-scaling Stateless Compute</div>
+        <span class="layer-tag tag-api">Backend · PaaS (Render)</span>
+        <div class="layer-title">Next.js API Route Handlers</div>
+        <div class="layer-sub">Render Free Node Runtime (750 hrs/mo)</div>
         <div class="box-list">
           <div class="sub-box">
             <strong><code>GET /health</code> &amp; <code>/api/health</code></strong>
-            <span>Returns <code>roll_no</code>, <code>problem: 2</code>, &amp; live Git <code>commit</code></span>
+            <span>Returns <code>roll_no</code>, <code>problem: 2</code>, &amp; <code>RENDER_GIT_COMMIT</code></span>
           </div>
           <div class="sub-box">
             <strong><code>POST /api/estimate</code></strong>
@@ -299,7 +299,7 @@
           </div>
           <div class="sub-box">
             <strong><code>/api/scenarios</code> &amp; <code>/[id]</code></strong>
-            <span>Stateless CRUD backed by PostgreSQL; zero local disk state</span>
+            <span>Stateless CRUD backed by Neon Postgres; zero local disk state</span>
           </div>
           <div class="sub-box">
             <strong><code>POST /api/parse-workload</code></strong>
@@ -308,7 +308,7 @@
         </div>
       </div>
       <div class="layer-footer">
-        Service Model: PaaS / Serverless Functions (Scale-to-Zero)
+        Service Model: PaaS Managed Node Web Service (Stateless)
       </div>
     </div>
 
@@ -321,9 +321,9 @@
     <!-- Cloud Database Layer -->
     <div class="layer-card layer-db">
       <div>
-        <span class="layer-tag tag-db">Database · DBaaS (Neon/Supabase)</span>
-        <div class="layer-title">Cloud PostgreSQL</div>
-        <div class="layer-sub">Neon Free / Supabase Free Tier</div>
+        <span class="layer-tag tag-db">Database · DBaaS (Neon Free)</span>
+        <div class="layer-title">Neon Cloud PostgreSQL</div>
+        <div class="layer-sub">Neon Free Serverless Postgres (1 GB)</div>
         <div class="box-list">
           <div class="sub-box">
             <strong><code>scenarios</code> Table</strong>
@@ -348,7 +348,7 @@
   <div class="bottom-strip">
     <div class="strip-card">
       <h3>CI/CD &amp; Source Layer — GitHub (SaaS)</h3>
-      <p>Public repository <code>Devgupta20/cloudwise-2500320100428</code> hosts source code &amp; tests. Pushing to <code>main</code> triggers immutable Vercel builds and injects <code>VERCEL_GIT_COMMIT_SHA</code> into <code>GET /health</code>. Zero secrets stored in Git.</p>
+      <p>Public repository <code>Devgupta20/cloudwise-2500320100428</code> hosts source code &amp; tests. Pushing to <code>main</code> triggers immutable Render builds and injects <code>RENDER_GIT_COMMIT</code> into <code>GET /health</code>. Zero secrets stored in Git.</p>
     </div>
     <div class="strip-card">
       <h3>Central Config &amp; Rate Card Engine</h3>
@@ -356,7 +356,7 @@
     </div>
     <div class="strip-card">
       <h3>800-User Concurrency &amp; Elasticity Design</h3>
-      <p>Static UI assets serve directly from Vercel Edge CDN. API routes scale out horizontally across stateless serverless workers while pooled SSL connections prevent PostgreSQL socket exhaustion.</p>
+      <p>Stateless API handlers decouple compute from storage; Neon's pooled SSL endpoint (<code>-pooler</code>) prevents socket exhaustion, while horizontal multi-instance scaling / serverless compute absorbs 800-user bursts.</p>
     </div>
   </div>
 </body>
