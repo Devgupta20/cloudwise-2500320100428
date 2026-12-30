@@ -5,13 +5,12 @@ import { HACKATHON_IDENTITY } from "@/config/cloudwise.config";
 export const dynamic = "force-dynamic";
 
 function resolveCommitSha(): string {
-  const vercelSha = process.env.VERCEL_GIT_COMMIT_SHA;
-  if (vercelSha) {
-    return vercelSha.slice(0, 7);
-  }
-  const envSha = process.env.GIT_COMMIT_SHA;
-  if (envSha) {
-    return envSha.slice(0, 7);
+  const platformSha =
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.RENDER_GIT_COMMIT ||
+    process.env.GIT_COMMIT_SHA;
+  if (platformSha) {
+    return platformSha.slice(0, 7);
   }
   try {
     const runtimeSha = execSync("git rev-parse --short HEAD", {
